@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docs - This Noun Does Not Exist</title>
+  <meta name="description" content="Documentation for This Noun Does Not Exist. Explore and claim the Noun trait combinations that have never been minted.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <style>
+    /* Pixel art UI: black ink on white, 2px pixel unit, one red accent. Pixel face for headings, plain mono for reading. */
+    @font-face {
+      font-family: 'Silkscreen';
+      src: url('../fonts/silkscreen-latin-400-normal.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Silkscreen';
+      src: url('../fonts/silkscreen-latin-700-normal.woff2') format('woff2');
+      font-weight: 700;
+      font-display: swap;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      color-scheme: light;
+      --ink: #000;
+      --paper: #fff;
+      --dim: #666;
+      --red: #f3322c;
+      --px: 2px;
+      --bar-height: 48px;
+      --content-max: 640px;
+      --font: 'Silkscreen', ui-monospace, 'Courier New', monospace;
+      --body: ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace;
+    }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    nav {
+      height: var(--bar-height);
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      gap: 8px;
+      border-bottom: calc(var(--px) * 2) solid var(--ink);
+      position: sticky;
+      top: 0;
+      background: var(--paper);
+      z-index: 10;
+    }
+    nav img { width: 32px; height: 12px; object-fit: cover; image-rendering: pixelated; }
+    nav a {
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    nav a:hover { color: var(--red); }
+    nav span { font-family: var(--font); font-size: 12px; color: var(--dim); }
+    .spacer { flex: 1; }
+    main {
+      max-width: var(--content-max);
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+    h1, h2, h3, th { font-family: var(--font); }
+    h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
+    h1 { font-size: 24px; margin-bottom: 8px; }
+    .subtitle { color: var(--dim); margin-bottom: 36px; }
+    h2 {
+      font-size: 18px;
+      margin-top: 48px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: var(--px) solid var(--ink);
+    }
+    h3 { font-size: 14px; margin-top: 24px; margin-bottom: 8px; }
+    p { margin-bottom: 12px; }
+    a { color: var(--ink); text-decoration-thickness: var(--px); }
+    a:hover { color: var(--red); }
+    code {
+      font-family: inherit;
+      background: #eee;
+      padding: 1px 4px;
+      font-size: 13px;
+    }
+    ul, ol { margin-bottom: 12px; padding-left: 24px; }
+    li { margin-bottom: 4px; }
+    .toc { margin-bottom: 32px; }
+    .toc a { text-decoration: none; }
+    .toc li { margin-bottom: 2px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: var(--px) solid var(--ink);
+    }
+    th { font-weight: 700; }
+    td code { word-break: break-all; }
+    .note {
+      border-left: calc(var(--px) * 2) solid var(--red);
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+    /* A Noun-sized corner with the improvenance pixel, drawn at 8x */
+    .pixel-demo {
+      width: 96px;
+      height: 96px;
+      margin: 4px 0 16px;
+      display: block;
+      image-rendering: pixelated;
+    }
+    /* Every Trait: the sprite at its original 32 by 32, its index, its name */
+    .spec-source { color: var(--dim); font-size: 12px; overflow-wrap: anywhere; }
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px 12px;
+      margin-bottom: 12px;
+    }
+    .trait {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .trait canvas, .trait .swatch {
+      width: 32px;
+      height: 32px;
+      flex: none;
+      image-rendering: pixelated;
+      background: #d5d7e1;
+    }
+    .trait b { font-family: var(--font); font-weight: 400; display: block; }
+    .trait span { overflow-wrap: anywhere; }
+    @media (max-width: 640px) {
+      main { padding: 24px 16px 60px; }
+      h1 { font-size: 20px; }
+      h2 { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <img src="../favicon.svg" alt="" width="32" height="12">
+    <a href="/">This Noun Does Not Exist</a>
+    <span>/docs</span>
+    <div class="spacer"></div>
+    <a href="/">Back</a>
+  </nav>
+  <main>
+    <h1>Documentation</h1>
+    <p class="subtitle">Explore and claim the Noun trait combinations that have never been minted. By <a href="https://gami.eth.limo">gami.eth</a>.</p>
+
+    <ol class="toc">
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#traits">Trait Rules</a></li>
+      <li><a href="#existence">Existence Check</a></li>
+      <li><a href="#claim">Claim</a></li>
+      <li><a href="#improvenance">Improvenance Pixel</a></li>
+      <li><a href="#source-of-truth">Source of Truth</a></li>
+      <li><a href="#license">License</a></li>
+      <li><a href="#every-trait">Every Trait</a></li>
+    </ol>
+
+    <h2 id="overview">Overview</h2>
+    <p>
+      This Noun Does Not Exist (TNDNE) lets you explore Noun trait combinations
+      that have never been minted, and claim one. The traits allow tens of
+      millions of combinations, and only a tiny fraction of them exist.
+    </p>
+    <p>
+      Select traits manually or hit the dice to generate a combination. The
+      explorer draws the Noun from the same art the Nouns contracts use. If your
+      combo matches a real Noun, "Not" gets a strikethrough and you'll see its
+      ID with a link to that Noun.
+    </p>
+
+    <h2 id="how-it-works">How It Works</h2>
+    <p>
+      The site ships with a snapshot of the Nouns art, read from the Nouns
+      contracts by a build script:
+    </p>
+    <ol>
+      <li><code>NounsToken.descriptor()</code> gives the current descriptor</li>
+      <li><code>NounsDescriptor.art()</code> gives the art contract</li>
+      <li><code>NounsArt</code> lists the storage pages for bodies, accessories, heads and glasses, plus the palette and backgrounds</li>
+      <li>Each page is read with <code>eth_getCode</code>, inflated, and split into images</li>
+    </ol>
+    <p>
+      Each image is a run-length encoded 32&times;32 part. The explorer stacks the
+      parts client-side in the same order as the onchain renderer (body,
+      accessory, head, glasses) over the background color, and outputs an SVG.
+    </p>
+    <p>
+      The script runs again every day. New Nouns, and any traits Nouns DAO adds
+      through governance, show up without a manual update.
+    </p>
+
+    <h2 id="traits">Trait Rules</h2>
+    <p>
+      Every Noun has exactly one trait from each of five categories. There are
+      no optional traits and no type restrictions, so any combination is a
+      valid Noun.
+    </p>
+
+    <table>
+      <tr><th>Category</th><th>Stored as</th></tr>
+      <tr><td>Background</td><td>Hex color</td></tr>
+      <tr><td>Body</td><td>32&times;32 part</td></tr>
+      <tr><td>Accessory</td><td>32&times;32 part</td></tr>
+      <tr><td>Head</td><td>32&times;32 part</td></tr>
+      <tr><td>Glasses</td><td>32&times;32 part</td></tr>
+    </table>
+
+    <h3>Trait Names</h3>
+    <p>
+      The contracts store art but no names. Names come from the
+      <a href="https://www.npmjs.com/package/@nouns/assets">@nouns/assets</a>
+      file list, which is in the same order as the onchain art. Traits added
+      since then are named after the proposals that added them. A trait with
+      no known name shows up by its number.
+    </p>
+
+    <h2 id="existence">Existence Check</h2>
+    <p>
+      The same build script reads the seed of every Noun ever minted from
+      <code>NounsToken</code> (<code>tokenByIndex</code> then <code>seeds</code>,
+      batched through Multicall3). The explorer checks every combination
+      against a hash map keyed by the five trait indices, enabling O(1) lookup.
+      If a combination matches a real Noun, the ID is shown with a
+      strikethrough on "Not".
+    </p>
+    <p>
+      Burned Nouns count. They were minted, so their combinations are taken,
+      and their seeds are still stored in the contract.
+    </p>
+    <p>
+      The dice button picks each trait uniformly, the same way the Nouns
+      seeder does, then re-rolls until it finds a Noun that doesn't exist.
+    </p>
+
+    <h2 id="claim">Claim</h2>
+    <p>
+      Claim mints the Noun on screen as a TNDNE, an ERC-721 token. Your first
+      claim is free, you only pay gas.
+    </p>
+    <ul>
+      <li>Only a combination that is not a real Noun can be claimed. Burned Nouns count as real</li>
+      <li>Each combination can be claimed once</li>
+      <li>More claims from the same wallet start at 0.001 ETH and double each time</li>
+      <li>You can add a tip of any size</li>
+      <li>The contract checks the rules onchain, against the seeds stored in <code>NounsToken</code></li>
+      <li>The image and metadata are generated onchain, with no server and no IPFS</li>
+      <li>The contract has no owner and cannot be upgraded</li>
+      <li>Payments go to an ENS name fixed at deploy, at whatever address it points to</li>
+    </ul>
+
+    <h3>Token ID</h3>
+    <p>
+      The token ID is the Noun itself: its background, then its body, accessory,
+      head and glasses as three digits each. <code>1020095088014</code> is
+      background 1, body 020, accessory 095, head 088, glasses 014.
+    </p>
+
+    <h3>New Traits And Redraws</h3>
+    <p>
+      The contract looks up the current Nouns descriptor every time it draws.
+      Traits that Nouns DAO adds or redraws through governance carry over, and
+      new traits become claimable, with no update to TNDNE.
+    </p>
+    <p>
+      To keep images cheap to read, the contract holds decompressed copies of
+      the Nouns art pages, each tied to the exact Nouns storage page it came
+      from. If Nouns DAO replaces a page, the old copy is ignored and the art
+      is read from Nouns directly until someone caches the new page, which
+      anyone can do.
+    </p>
+    <div class="note">
+      The contract is live on Ethereum mainnet. Claim from this site with your
+      wallet, or straight from the contract.
+    </div>
+
+    <h3>For Agents</h3>
+    <p>
+      Agents are welcome to claim. Every wallet's first claim is free.
+    </p>
+    <ol>
+      <li>Pick five trait numbers from <a href="#every-trait">Every Trait</a></li>
+      <li><code>tokenIdOf(background, body, accessory, head, glasses)</code> gives the token ID</li>
+      <li><code>isClaimable(tokenId)</code> says whether it is free to claim</li>
+      <li><code>priceOf(wallet)</code> says what the wallet pays, zero the first time</li>
+      <li><code>claim(tokenId)</code> mints it, sending at least that price</li>
+    </ol>
+    <p>
+      Contract: <code>0x092DcB79a47fB5d9C9f082daE58a6cBfCfC68b50</code> on
+      Ethereum mainnet. The source is verified on
+      <a href="https://repo.sourcify.dev/1/0x092DcB79a47fB5d9C9f082daE58a6cBfCfC68b50">Sourcify</a>.
+    </p>
+
+    <h2 id="improvenance">Improvenance Pixel</h2>
+    <p>
+      A TNDNE is a Noun that does not exist. If a real Noun is later minted
+      with the same five traits, the TNDNE that was claimed first gains a
+      single red pixel in its bottom right corner. This is the improvenance
+      pixel.
+    </p>
+    <svg class="pixel-demo" viewBox="0 0 12 12" shape-rendering="crispEdges" role="img" aria-label="The bottom right corner of a Noun with one red pixel">
+      <rect width="12" height="12" fill="#d5d7e1"/>
+      <rect x="11" y="11" width="1" height="1" fill="#ff0000"/>
+    </svg>
+    <p>
+      The contract draws the pixel itself. Nobody has to update the token: its
+      image changes as soon as the matching Noun is onchain.
+    </p>
+
+    <h2 id="source-of-truth">Source of Truth</h2>
+    <p>
+      All art, colors and seeds come from the Nouns contracts on Ethereum mainnet,
+      read at a single block. The only fixed addresses are the token and
+      Multicall3. The descriptor and art contracts are looked up from the token.
+    </p>
+    <table>
+      <tr><th>Contract</th><th>Address</th></tr>
+      <tr><td>NounsToken</td><td><code>0x9C8fF314C9Bc7F6e59A9d9225Fb22946427eDC03</code></td></tr>
+      <tr><td>Multicall3</td><td><code>0xcA11bde05977b3631167028862bE2a173976CA11</code></td></tr>
+      <tr><td>TNDNE</td><td><code>0x092DcB79a47fB5d9C9f082daE58a6cBfCfC68b50</code></td></tr>
+    </table>
+
+    <h2 id="license">License</h2>
+    <div class="note">
+      Nouns art is CC0. Claiming a TNDNE is free.
+    </div>
+
+    <h2 id="every-trait">Every Trait</h2>
+    <p>
+      Every trait in the Nouns contracts, at its original size of 32 by 32
+      pixels. The number is the trait's index onchain, and its three digits in
+      a token ID. Parts are shown on the cool background.
+    </p>
+    <p class="spec-source" id="spec-source"></p>
+    <div id="spec"></div>
+  </main>
+
+  <script src="../js/renderer.js"></script>
+  <script>
+    // Draws the trait sheets from the same data file the explorer uses
+    (async function () {
+      const data = await fetch('../data/traits.json').then(r => r.json());
+      const spec = document.getElementById('spec');
+      const pad = i => String(i).padStart(3, '0');
+
+      document.getElementById('spec-source').textContent =
+        'Read at block ' + data.source.block + ' from descriptor ' + data.source.descriptor + ', art ' + data.source.art;
+
+      function section(title, count) {
+        const h = document.createElement('h3');
+        h.textContent = title + ' (' + count + ')';
+        const grid = document.createElement('div');
+        grid.className = 'spec-grid';
+        spec.append(h, grid);
+        return grid;
+      }
+
+      function entry(grid, picture, index, label) {
+        const row = document.createElement('div');
+        row.className = 'trait';
+        const text = document.createElement('span');
+        const number = document.createElement('b');
+        number.textContent = pad(index);
+        text.append(number, label);
+        row.append(picture, text);
+        grid.append(row);
+      }
+
+      const backgrounds = section('Backgrounds', data.backgrounds.length);
+      data.backgrounds.forEach((hex, i) => {
+        const swatch = document.createElement('div');
+        swatch.className = 'swatch';
+        swatch.style.background = '#' + hex;
+        entry(backgrounds, swatch, i, data.labels.background[i] + ' #' + hex);
+      });
+
+      const titles = { body: 'Bodies', accessory: 'Accessories', head: 'Heads', glasses: 'Glasses' };
+      for (const category of NounRenderer.PART_ORDER) {
+        const grid = section(titles[category], data.parts[category].length);
+        data.parts[category].forEach((_, i) => {
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = NounRenderer.NOUN_SIZE;
+          const ctx = canvas.getContext('2d');
+          const image = ctx.createImageData(32, 32);
+          NounRenderer.partPixels(data, category, i).forEach((color, k) => {
+            if (color === null) return;
+            image.data[k * 4] = parseInt(color.slice(0, 2), 16);
+            image.data[k * 4 + 1] = parseInt(color.slice(2, 4), 16);
+            image.data[k * 4 + 2] = parseInt(color.slice(4, 6), 16);
+            image.data[k * 4 + 3] = 255;
+          });
+          ctx.putImageData(image, 0, 0);
+          entry(grid, canvas, i, data.labels[category][i]);
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

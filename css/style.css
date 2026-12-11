@@ -1,0 +1,491 @@
+/* Pixel art UI: black ink on white, 2px pixel unit, stepped corners, one red accent.
+   Layout: one bar of controls, the Noun fills the rest (bar on top on desktop, below on mobile). */
+
+@font-face {
+  font-family: 'Silkscreen';
+  src: url('/fonts/silkscreen-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Silkscreen';
+  src: url('/fonts/silkscreen-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  color-scheme: light;
+  --ink: #000;
+  --paper: #fff;
+  --dim: #666;
+  --off: #b4b4b4;
+  --red: #f3322c;
+  --px: 2px;
+  --bar-height: 48px;
+  --control: 30px;
+  --font: 'Silkscreen', ui-monospace, 'Courier New', monospace;
+  /* Corners cut by one pixel, like a sprite outline */
+  --pixel-corners: polygon(
+    0 var(--px), var(--px) var(--px), var(--px) 0,
+    calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px),
+    100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%,
+    var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px))
+  );
+}
+
+html { height: 100%; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-variant-ligatures: none;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Bar */
+.navbar {
+  height: var(--bar-height);
+  min-height: var(--bar-height);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  gap: 6px;
+  border-bottom: calc(var(--px) * 2) solid var(--ink);
+  z-index: 10;
+  background: var(--paper);
+}
+
+.navbar-logo {
+  width: 32px;
+  height: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+
+.navbar-title {
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  margin-left: 2px;
+}
+
+.navbar-title .strikethrough {
+  text-decoration: line-through;
+  text-decoration-thickness: var(--px);
+}
+
+.navbar-meta {
+  font-size: 12px;
+  color: var(--dim);
+  white-space: nowrap;
+  margin-left: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.navbar-meta a { color: var(--ink); text-decoration-thickness: var(--px); }
+.navbar-spacer { flex: 1; }
+
+.navbar-selectors {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: hidden;
+}
+
+/* Shared control look */
+.navbar-selectors select,
+.navbar-btn,
+#claim-btn {
+  font-family: inherit;
+  height: var(--control);
+  border: var(--px) solid var(--ink);
+  border-radius: 0;
+  clip-path: var(--pixel-corners);
+  cursor: pointer;
+}
+
+.navbar-selectors select {
+  background-color: var(--paper);
+  color: var(--ink);
+  padding: 0 18px 0 6px;
+  font-size: 12px;
+  width: 128px;
+  min-width: 0;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  /* Pixel chevron */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h10v2H8v2H6v2H4V4H2V2H0z' fill='%23000'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 5px center;
+  text-overflow: ellipsis;
+}
+
+.navbar-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.navbar-btn {
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+  width: var(--control);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.navbar-btn svg {
+  width: 21px;
+  height: 21px;
+  display: block;
+  fill: currentColor;
+}
+
+/* Hover only where there is a real pointer, so taps don't leave buttons inverted */
+@media (hover: hover) {
+  .navbar-selectors select:hover,
+  .navbar-btn:hover {
+    background-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .navbar-selectors select:hover {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h10v2H8v2H6v2H4V4H2V2H0z' fill='%23fff'/%3E%3C/svg%3E");
+  }
+
+  .navbar-meta a:hover { color: var(--red); }
+  #claim-btn:hover:not(:disabled) { background: var(--red); border-color: var(--red); }
+  #download-btn:hover { opacity: 1; background-color: var(--ink); }
+}
+
+.navbar-btn:active,
+#claim-btn:active { transform: translateY(var(--px)); }
+
+#claim-btn {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0 14px;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#claim-btn:disabled {
+  background: var(--off);
+  border-color: var(--off);
+  cursor: not-allowed;
+  transform: none;
+}
+
+select:focus-visible,
+.navbar-btn:focus-visible,
+#claim-btn:focus-visible,
+#download-btn:focus-visible {
+  outline: var(--px) solid var(--red);
+  outline-offset: 0;
+  clip-path: none;
+}
+
+/* Noun display: fills remaining space, snapped to bottom */
+.noun-area {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  min-height: 0;
+}
+
+#noun-display {
+  height: 100%;
+  aspect-ratio: 1;
+  max-width: 100%;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+}
+
+#noun-display svg {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  display: block;
+}
+
+/* Download: exactly one Noun pixel, bottom right, with a pixel arrow */
+#download-btn {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: calc(100% / 32);
+  height: 0;
+  padding-bottom: calc(100% / 32);
+  background-color: rgba(0, 0, 0, 0.35);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath d='M4 1h1v4h1v-1h1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h1v1h1z' fill='%23fff'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  border: none;
+  cursor: pointer;
+  opacity: 0.6;
+  z-index: 5;
+  overflow: hidden;
+  font-size: 0;
+  image-rendering: pixelated;
+}
+
+/* Claim popup: centred box over a dithered fade */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.modal[hidden] { display: none; }
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  /* Checkerboard dither, the pixel way to fade */
+  background-image: conic-gradient(rgba(0, 0, 0, 0.55) 25%, transparent 0 50%, rgba(0, 0, 0, 0.55) 0 75%, transparent 0);
+  background-size: 4px 4px;
+  cursor: pointer;
+}
+
+.modal-box {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  max-height: 100%;
+  overflow-y: auto;
+  background: var(--paper);
+  border: calc(var(--px) * 2) solid var(--ink);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.3;
+  /* Type below is sized against the box so no line ever wraps */
+  container-type: inline-size;
+  white-space: nowrap;
+}
+
+.modal .modal-close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: var(--control);
+  flex: none;
+}
+
+/* The Noun on a strip of its own background */
+.modal-noun {
+  height: 128px;
+  border: var(--px) solid var(--ink);
+  display: flex;
+  justify-content: center;
+  image-rendering: pixelated;
+}
+
+.modal-noun svg { width: 124px; height: 124px; display: block; flex: none; }
+
+/* Fills the box edge to edge, on one line, at every width. Script shrinks longer headings to fit */
+.modal-box h2 {
+  font-size: min(24px, 7.1cqw);
+  white-space: nowrap;
+  line-height: 1;
+  margin-top: 4px;
+}
+
+.modal-sub { margin-top: -4px; }
+
+.modal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.modal-label { font-weight: 700; margin-top: 8px; }
+.modal-unit { color: var(--dim); font-weight: 400; }
+
+.tip-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.tip {
+  font-family: inherit;
+  font-size: min(12px, 3.6cqw);
+  height: var(--control);
+  min-width: 0;
+  width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--px) solid var(--ink);
+  border-radius: 0;
+  clip-path: var(--pixel-corners);
+  cursor: pointer;
+  text-align: center;
+  padding: 0 2px;
+}
+
+input.tip { cursor: text; text-transform: uppercase; }
+input.tip::placeholder { color: var(--dim); }
+
+.tip.is-on {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.modal-total { font-size: min(16px, 6cqw); font-weight: 700; margin-top: 4px; white-space: nowrap; }
+
+#claim-confirm {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  height: 44px;
+  background: var(--ink);
+  color: var(--paper);
+  border: var(--px) solid var(--ink);
+  border-radius: 0;
+  clip-path: var(--pixel-corners);
+  cursor: pointer;
+}
+
+#claim-confirm:disabled {
+  background: var(--off);
+  border-color: var(--off);
+  cursor: not-allowed;
+}
+
+.modal-note {
+  color: var(--dim);
+  font-size: min(12px, 4cqw);
+  text-align: center;
+}
+
+.modal-note.is-error { color: var(--red); }
+.modal-note a { color: var(--ink); text-decoration-thickness: var(--px); }
+
+.tip:disabled { cursor: not-allowed; opacity: 0.5; }
+
+.tip:focus-visible,
+#claim-confirm:focus-visible {
+  outline: var(--px) solid var(--red);
+  outline-offset: 0;
+  clip-path: none;
+}
+
+/* Hidden canvas for PNG export */
+#export-canvas { display: none; }
+
+/* Responsive: mobile */
+@media (max-width: 640px) {
+  :root { --control: 36px; }
+
+  /* Noun image first, bar below */
+  .noun-area { order: 1; }
+  .navbar { order: 2; }
+
+  .navbar {
+    height: auto;
+    min-height: auto;
+    flex-wrap: wrap;
+    padding: 8px;
+    gap: 6px;
+    border-bottom: none;
+    border-top: calc(var(--px) * 2) solid var(--ink);
+    padding-bottom: calc(52px + 8px);
+  }
+
+  .navbar-spacer { flex: 1; min-width: 0; }
+  .navbar-meta { margin-left: 2px; }
+
+  .navbar-selectors {
+    order: 10;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    overflow: visible;
+  }
+
+  .navbar-selectors select {
+    width: 100%;
+    font-size: 12px;
+    padding: 0 18px 0 8px;
+  }
+
+  .navbar-title { font-size: 12px; }
+
+  /* The two square buttons take the empty sixth cell of the trait grid */
+  .navbar-actions { gap: 6px; }
+  .navbar-btn { flex: 1; width: auto; }
+  .navbar-btn svg { width: 28px; height: 28px; }
+
+  #claim-btn {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 52px;
+    font-size: 24px;
+    padding: 0;
+    z-index: 10;
+    clip-path: none;
+    border: none;
+  }
+
+  #claim-btn:active { transform: none; }
+
+  #noun-display {
+    height: auto;
+    width: 100%;
+  }
+
+  #noun-display svg {
+    width: 100%;
+    height: auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .navbar-title { font-size: 11px; }
+  .navbar-meta { font-size: 11px; }
+  .navbar-selectors select { font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

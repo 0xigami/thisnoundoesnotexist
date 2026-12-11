@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>This Noun Does Not Exist</title>
+  <meta name="description" content="Explore the Noun trait combinations that have never been minted.">
+  <meta property="og:title" content="This Noun Does Not Exist">
+  <meta property="og:description" content="Explore the Noun trait combinations that have never been minted.">
+  <meta property="og:image" content="https://thisnoundoesnotexist.com/og.png">
+  <meta property="og:url" content="https://thisnoundoesnotexist.com">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="This Noun Does Not Exist">
+  <meta name="twitter:description" content="Explore the Noun trait combinations that have never been minted.">
+  <meta name="twitter:image" content="https://thisnoundoesnotexist.com/og.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <img src="/favicon.svg" class="navbar-logo" alt="" width="32" height="12">
+    <span id="status" class="navbar-title not-exists">This Noun Does Not Exist</span>
+    <span id="noun-id" class="navbar-meta"></span>
+    <div class="navbar-spacer"></div>
+
+    <div class="navbar-selectors">
+      <select id="select-background" title="Background"></select>
+      <select id="select-body" title="Body"></select>
+      <select id="select-accessory" title="Accessory"></select>
+      <select id="select-head" title="Head"></select>
+      <select id="select-glasses" title="Glasses"></select>
+      <div class="navbar-actions">
+        <a href="/docs/index.html" class="navbar-btn" title="About">?</a>
+        <button id="randomize-btn" class="navbar-btn" title="Randomize" aria-label="Randomize">
+          <svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h1v1H1zM5 1h1v1H5zM3 3h1v1H3zM1 5h1v1H1zM5 5h1v1H5z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <button id="claim-btn">Claim</button>
+  </nav>
+
+  <div class="noun-area">
+    <div id="noun-display">
+      <button id="download-btn" title="Download PNG">&darr;</button>
+    </div>
+  </div>
+
+  <div id="claim-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="claim-title">
+      <button class="navbar-btn modal-close" data-close aria-label="Close">X</button>
+      <div id="claim-preview" class="modal-noun"></div>
+      <h2 id="claim-title">First claim is free</h2>
+      <p class="modal-sub" id="claim-sub">You only pay gas</p>
+      <div class="modal-row modal-label">
+        <span id="tip-label">Tip what you like</span>
+        <span class="modal-unit">ETH</span>
+      </div>
+      <div class="tip-row" role="group" aria-labelledby="tip-label">
+        <button class="tip is-on" data-tip="0">None</button>
+        <button class="tip" data-tip="0.001">0.001</button>
+        <button class="tip" data-tip="0.005">0.005</button>
+        <button class="tip" data-tip="0.01">0.01</button>
+        <input id="tip-custom" class="tip" type="text" inputmode="decimal" placeholder="Other" aria-label="Other tip amount in ETH" autocomplete="off">
+      </div>
+      <div class="modal-row modal-total">
+        <span>Total</span>
+        <span id="claim-total">Free + gas</span>
+      </div>
+      <button id="claim-confirm">Connect wallet</button>
+      <p class="modal-note" id="claim-note">Next claim 0.001 ETH, then it doubles</p>
+    </div>
+  </div>
+
+  <canvas id="export-canvas"></canvas>
+  <script src="/js/renderer.js"></script>
+  <script src="/js/lookup.js"></script>
+  <script src="/js/generator.js"></script>
+  <script src="/js/claim.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
