@@ -36,20 +36,45 @@
 
   // ---- Wallet discovery (EIP-6963, with window.ethereum as the fallback) ----
 
-  const announced = [];
+  // Every wallet in this browser announces itself: MetaMask, Phantom, Ambire and so on
+  const announced = []; // { id, name, icon, provider }
+  let chosen = null;    // the wallet the visitor picked
+
   if (typeof window !== 'undefined') {
     window.addEventListener('eip6963:announceProvider', e => {
-      if (e.detail && e.detail.provider && !announced.includes(e.detail.provider)) announced.push(e.detail.provider);
+      const { info, provider } = e.detail || {};
+      if (!info || !provider || announced.some(w => w.id === info.uuid || w.provider === provider)) return;
+      // Icons are only ever shown from inline image data, never fetched from a wallet-supplied address
+      const icon = typeof info.icon === 'string' && /^data:image\//.test(info.icon) ? info.icon : null;
+      announced.push({ id: info.uuid, name: String(info.name || 'Wallet'), icon, provider });
     });
     window.dispatchEvent(new Event('eip6963:requestProvider'));
   }
 
+  // The wallets to choose from. Older wallets that do not announce show up as one "Browser wallet"
+  function wallets() {
+    if (announced.length) return announced.slice();
+    if (typeof window !== 'undefined' && window.ethereum) {
+      return [{ id: 'injected', name: 'Browser wallet', icon: null, provider: window.ethereum }];
+    }
+    return [];
+  }
+
+  function choose(id) {
+    chosen = wallets().find(w => w.id === id) || null;
+    return chosen;
+  }
+
+  function chosenWallet() {
+    return chosen;
+  }
+
   function getProvider() {
-    return announced[0] || (typeof window !== 'undefined' && window.ethereum) || null;
+    return chosen ? chosen.provider : null;
   }
 
   function hasWallet() {
-    return getProvider() !== null;
+    return wallets().length > 0;
   }
 
   function request(method, params) {
@@ -111,7 +136,7 @@
 
   const api = {
     CONTRACT, SEL, tokenIdOf, parseEth, formatEth,
-    hasWallet, connect, onMainnet, switchToMainnet, priceOf, isClaimable, claim, waitForReceipt, wasRejected,
+    hasWallet, wallets, choose, chosenWallet, connect, onMainnet, switchToMainnet, priceOf, isClaimable, claim, waitForReceipt, wasRejected,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.NounClaim = api;

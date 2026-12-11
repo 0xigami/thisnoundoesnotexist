@@ -94,6 +94,8 @@
   const claimNote = document.getElementById('claim-note');
   const tipCustom = document.getElementById('tip-custom');
   const tipButtons = [...modal.querySelectorAll('button.tip')];
+  const claimForm = document.getElementById('claim-form');
+  const walletList = document.getElementById('wallet-list');
 
   const BASE_PRICE = NounClaim.parseEth('0.001');
   const claimedHere = new Set(); // token IDs claimed from this page, as strings
@@ -104,7 +106,7 @@
     account: null,   // connected wallet, once there is one
     price: null,     // what that wallet pays for this claim, in wei
     tip: 0n,
-    phase: 'connect', // connect | network | ready | unavailable | signing | pending | done
+    phase: 'connect', // connect | choose | network | ready | unavailable | signing | pending | done
     hash: null,
     error: '',
   };
@@ -140,6 +142,12 @@
     // Which claim this is for the wallet: free, then 0.001 ETH doubling
     const claimNumber = known && price > 0n ? (price / BASE_PRICE).toString(2).length + 1 : 1;
     const nextPrice = known ? (price > 0n ? price * 2n : BASE_PRICE) : BASE_PRICE;
+
+    // Choosing a wallet takes over the popup: the list replaces the tip and total
+    claimForm.hidden = phase === 'choose';
+    walletList.hidden = phase !== 'choose';
+    claimSub.hidden = phase === 'choose';
+    if (phase === 'choose') return setTitle('Choose a wallet');
 
     if (phase === 'done') setTitle('Claimed');
     else if (phase === 'unavailable') setTitle('Already taken');
@@ -200,14 +208,52 @@
     claim.error = NounClaim.wasRejected(e) ? 'Cancelled in wallet' : 'Something went wrong, try again';
   }
 
+  // One button per wallet found in the browser
+  function showWallets(wallets) {
+    walletList.replaceChildren(...wallets.map(wallet => {
+      const btn = document.createElement('button');
+      btn.className = 'wallet';
+      if (wallet.icon) {
+        const img = document.createElement('img');
+        img.src = wallet.icon;
+        img.alt = '';
+        btn.append(img);
+      }
+      const name = document.createElement('span');
+      name.textContent = wallet.name;
+      btn.append(name);
+      btn.addEventListener('click', () => connectWith(wallet.id));
+      return btn;
+    }));
+    claim.phase = 'choose';
+    renderClaim();
+    walletList.querySelector('button').focus();
+  }
+
+  async function connectWith(walletId) {
+    NounClaim.choose(walletId);
+    claim.phase = 'connect';
+    claim.error = '';
+    renderClaim();
+    try {
+      claim.account = await NounClaim.connect();
+      await loadClaim();
+    } catch (e) {
+      failed(e);
+    }
+    renderClaim();
+  }
+
   async function confirmClaim() {
     const { phase } = claim;
     claim.error = '';
     if (phase === 'done') return closeClaim();
     try {
       if (phase === 'connect') {
-        claim.account = await NounClaim.connect();
-        await loadClaim();
+        // More than one wallet in the browser: the visitor picks. One: use it
+        const wallets = NounClaim.wallets();
+        if (wallets.length > 1) return showWallets(wallets);
+        return connectWith(wallets[0].id);
       } else if (phase === 'network') {
         await NounClaim.switchToMainnet();
         await loadClaim();

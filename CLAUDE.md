@@ -11,7 +11,7 @@ Free explorer for Noun trait combinations that have never been minted. Same idea
 ## Key Files
 - `public/js/app.js`: UI logic, selectors, randomize, claim popup (connect, price, tip, claim, pending, done), share URL, download (non-module, global IIFE)
 - `public/js/renderer.js`: decodes run-length encoded 32x32 parts and builds the SVG, same order as the onchain SVGRenderer
-- `public/js/claim.js`: wallet and contract calls for claiming (EIP-6963 with `window.ethereum` fallback, no libraries): token ID, `priceOf`, `isClaimable`, `claim`, receipt polling
+- `public/js/claim.js`: wallet and contract calls for claiming (EIP-6963 wallet list with `window.ethereum` fallback, no libraries): wallet choice, token ID, `priceOf`, `isClaimable`, `claim`, receipt polling
 - `public/js/generator.js`: random Noun, uniform per trait like NounsSeeder, re-rolls if it exists
 - `public/js/lookup.js`: existence check by seed
 - `css/style.css`: pixel art UI and responsive layout (full height desktop, full width mobile, flush bottom)
@@ -61,7 +61,7 @@ Free explorer for Noun trait combinations that have never been minted. Same idea
 ## Display
 - Page background follows the Noun's background color (cool `d5d7e1`, warm `e1d7d5`)
 - If the combo matches a real Noun: strikethrough on "Not", Noun ID with a link, green noggles icon, Claim disabled
-- Randomize is the small square dice button. The black button is Claim, which opens a centred popup (free first claim, optional tip). Its button walks through Connect wallet, Switch to Ethereum, Claim, then links the transaction. Price and availability are read from the contract through the wallet; the site has no RPC of its own
+- Randomize is the small square dice button. The black button is Claim, which opens a centred popup (free first claim, optional tip). Its button walks through Connect wallet, a wallet picker when the browser has more than one wallet, Switch to Ethereum, Claim, then links the transaction. Price and availability are read from the contract through the wallet; the site has no RPC of its own
 - Download button exports the Noun as a 3200px PNG
 - Share URL uses trait names: `?background=cool&body=...&accessory=...&head=...&glasses=...`
 

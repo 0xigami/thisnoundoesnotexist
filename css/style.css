@@ -367,6 +367,48 @@ input.tip::placeholder { color: var(--dim); }
   color: var(--paper);
 }
 
+/* The form's parts sit straight in the popup's own column */
+.modal-form { display: contents; }
+.modal-form[hidden] { display: none; }
+
+/* Wallet picker: one full-width button per wallet found in the browser */
+.wallet-list { display: grid; gap: 4px; margin-top: 8px; }
+.wallet-list[hidden] { display: none; }
+
+.wallet {
+  font-family: inherit;
+  font-size: min(16px, 5cqw);
+  font-weight: 700;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--px) solid var(--ink);
+  border-radius: 0;
+  clip-path: var(--pixel-corners);
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wallet img { width: 24px; height: 24px; flex: none; image-rendering: auto; }
+.wallet span { overflow: hidden; text-overflow: ellipsis; }
+
+@media (hover: hover) {
+  .wallet:hover { background: var(--ink); color: var(--paper); }
+}
+
+.wallet:focus-visible {
+  outline: var(--px) solid var(--red);
+  outline-offset: 0;
+  clip-path: none;
+}
+
 .modal-total { font-size: min(16px, 6cqw); font-weight: 700; margin-top: 4px; white-space: nowrap; }
 
 #claim-confirm {
