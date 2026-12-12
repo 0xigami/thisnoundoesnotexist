@@ -258,6 +258,18 @@ select:focus-visible,
   image-rendering: pixelated;
 }
 
+/* On touch screens one Noun pixel is too small to hit: three Noun pixels square, never under 40px */
+@media (pointer: coarse), (max-width: 640px) {
+  #download-btn {
+    width: max(calc(100% * 3 / 32), 40px);
+    height: auto;
+    padding-bottom: 0;
+    aspect-ratio: 1;
+    background-color: rgba(0, 0, 0, 0.5);
+    opacity: 0.85;
+  }
+}
+
 /* Claim popup: centred box over a dithered fade */
 .modal {
   position: fixed;
