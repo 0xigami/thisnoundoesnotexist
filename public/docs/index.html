@@ -64,6 +64,18 @@
     nav a:hover { color: var(--red); }
     nav span { font-family: var(--font); font-size: 12px; color: var(--dim); }
     .spacer { flex: 1; }
+    /* The title shrinks with the screen so the whole bar always fits. Back never shrinks or leaves the screen */
+    nav .home { font-size: clamp(9px, 3.3vw, 14px); min-width: 0; }
+    nav .back {
+      flex: none;
+      font-size: 12px;
+      line-height: 1;
+      padding: 6px 8px;
+      border: var(--px) solid var(--ink);
+    }
+    @media (hover: hover) {
+      nav .back:hover { background: var(--ink); color: var(--paper); }
+    }
     main {
       max-width: var(--content-max);
       margin: 0 auto;
@@ -89,6 +101,7 @@
       background: #eee;
       padding: 1px 4px;
       font-size: 13px;
+      overflow-wrap: anywhere;   /* long addresses wrap, so the page is never wider than the screen */
     }
     ul, ol { margin-bottom: 12px; padding-left: 24px; }
     li { margin-bottom: 4px; }
@@ -147,6 +160,9 @@
     .trait b { font-family: var(--font); font-weight: 400; display: block; }
     .trait span { overflow-wrap: anywhere; }
     @media (max-width: 640px) {
+      nav { gap: 6px; }
+      nav span { display: none; }
+      nav img { width: 24px; height: 9px; }
       main { padding: 24px 16px 60px; }
       h1 { font-size: 20px; }
       h2 { font-size: 16px; }
@@ -156,10 +172,10 @@
 <body>
   <nav>
     <img src="../favicon.svg" alt="" width="32" height="12">
-    <a href="/">This Noun Does Not Exist</a>
+    <a class="home" href="/">This Noun Does Not Exist</a>
     <span>/docs</span>
     <div class="spacer"></div>
-    <a href="/">Back</a>
+    <a class="back" href="/">Back</a>
   </nav>
   <main>
     <h1>Documentation</h1>

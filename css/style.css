@@ -15,7 +15,8 @@
   font-display: swap;
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* touch-action: taps never zoom the page, so fast taps on the dice keep the layout where it is */
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
 :root {
   color-scheme: light;
