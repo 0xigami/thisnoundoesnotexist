@@ -16,6 +16,7 @@ Free explorer for Noun trait combinations that have never been minted. Same idea
 - `public/llms.txt`, `public/agents/abi.json`, `public/agents/claim.mjs`: index for agents, minimal ABI, and a Node claim script that only reads until `--send`
 - `public/data/names.json`: trait names by number without the art, written by `build-data.js` for agents choosing a Noun
 - `api/face.js`: Vercel function. Picture of any Noun by token ID as SVG or PNG, also at `/face/<tokenId>.png` and `.svg` (rewrites in `vercel.json`)
+- `api/stats.js`: Vercel function. `{ claimed }` from the contract's `totalSupply`, cached at the edge for a minute. The page shows it top left of the art area ("12,746 claimed", links to Etherscan); hidden if the call fails
 - `public/js/generator.js`: random Noun, uniform per trait like NounsSeeder, re-rolls if it exists
 - `public/js/lookup.js`: existence check by seed
 - `css/style.css`: pixel art UI and responsive layout (full height desktop, full width mobile, flush bottom)

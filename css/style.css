@@ -239,6 +239,23 @@ select:focus-visible,
 }
 
 /* Download: exactly one Noun pixel, bottom right, with a pixel arrow */
+/* How many have been claimed, top left of the art area */
+#claimed-count {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  font-size: 12px;
+  font-weight: 400; /* the bold 4 in Silkscreen fills in at this size */
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+#claimed-count[hidden] { display: none; }
+
 #download-btn {
   position: absolute;
   bottom: 0;

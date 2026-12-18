@@ -100,6 +100,18 @@
   const BASE_PRICE = NounClaim.parseEth('0.001');
   const claimedHere = new Set(); // token IDs claimed from this page, as strings
 
+  // --- How many claimed so far ---
+  const claimedCount = document.getElementById('claimed-count');
+  let claimedTotal = null;
+  function showClaimedTotal() {
+    if (claimedTotal === null) return;
+    claimedCount.textContent = claimedTotal.toLocaleString('en-US') + ' claimed';
+    claimedCount.hidden = false;
+  }
+  fetch('/api/stats').then(r => (r.ok ? r.json() : null)).then(s => {
+    if (s && Number.isSafeInteger(s.claimed) && s.claimed >= 0) { claimedTotal = s.claimed; showClaimedTotal(); }
+  }).catch(() => {});
+
   // Everything the popup shows comes from this
   const claim = {
     tokenId: 0n,
@@ -269,6 +281,7 @@
         if (await NounClaim.waitForReceipt(claim.hash)) {
           claim.phase = 'done';
           claimedHere.add(claim.tokenId.toString());
+          if (claimedTotal !== null) { claimedTotal += 1; showClaimedTotal(); }
           updateDisplay();
         } else {
           claim.phase = 'ready';

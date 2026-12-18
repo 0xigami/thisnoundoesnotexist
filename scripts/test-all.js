@@ -337,6 +337,33 @@ function referencePixels(seed) {
     for (const bad of ['', 'abc', '-5', '2000000000000', '1031000000000', '1013142258019', '9999999999999999']) assert.strictEqual(call('/api/face?id=' + bad).statusCode, 400, bad);
   });
 
+  await test('stats endpoint: claimed count, RPC fallback, failure', async () => {
+    const stats = require('../api/stats.js');
+    const realFetch = global.fetch;
+    const call = async () => { const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(body) { this.body = body; } }; await stats({ url: '/api/stats' }, res); return res; };
+    const word = n => '0x' + BigInt(n).toString(16).padStart(64, '0');
+    try {
+      let calls = [];
+      global.fetch = async (url, opts) => { calls.push([url, JSON.parse(opts.body)]); return { json: async () => ({ result: word(12746) }) }; };
+      let r = await call();
+      assert.strictEqual(r.statusCode, 200);
+      assert.deepStrictEqual(JSON.parse(r.body), { claimed: 12746, contract: Claim.CONTRACT, chainId: 1 });
+      assert.ok(r.headers['Cache-Control'].includes('s-maxage=60'));
+      assert.strictEqual(calls.length, 1);
+      assert.strictEqual(calls[0][1].params[0].to, Claim.CONTRACT);
+      assert.strictEqual(calls[0][1].params[0].data, keccakId('totalSupply()').slice(0, 10));
+      // first RPC down or answering nonsense: the next one is used
+      calls = [];
+      global.fetch = async url => { calls.push(url); if (calls.length === 1) throw new Error('down'); if (calls.length === 2) return { json: async () => ({ error: { message: 'no' } }) }; return { json: async () => ({ result: word(7) }) }; };
+      r = await call();
+      assert.strictEqual(JSON.parse(r.body).claimed, 7); assert.strictEqual(calls.length, 3);
+      // nothing answers: an error that is never cached
+      global.fetch = async () => { throw new Error('down'); };
+      r = await call();
+      assert.strictEqual(r.statusCode, 502); assert.strictEqual(r.headers['Cache-Control'], 'no-store');
+    } finally { global.fetch = realFetch; }
+  });
+
   await test('falls over to the next RPC when one is down', async () => {
     const fresh = createMockChain({ nounCount: 50 });
     const seen = installFetch(fresh, { deadUrls: [Chain.RPC_URLS[0], Chain.RPC_URLS[1]] });
