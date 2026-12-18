@@ -277,6 +277,66 @@ function referencePixels(seed) {
     assert.strictEqual(Claim.hasWallet(), false);
   });
 
+  await test('agent files: names, skill copies, links and the face endpoint', () => {
+    const zlib = require('zlib');
+    const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+    const traits = JSON.parse(read('public/data/traits.json'));
+    const { namesText } = require('./build-data.js');
+
+    // names.json is exactly what the build would write from traits.json
+    assert.strictEqual(read('public/data/names.json'), namesText(traits), 'names.json is out of date: run node scripts/build-data.js');
+    const names = JSON.parse(read('public/data/names.json'));
+    assert.deepStrictEqual(Object.values(names.counts), traits.counts);
+    assert.strictEqual(names.contract, Claim.CONTRACT);
+
+    // the skill on the site and the copy for skill registries are the same text, with valid front matter
+    const skill = read('public/skill.md');
+    assert.strictEqual(read('skills/this-noun-does-not-exist/SKILL.md'), skill);
+    assert.strictEqual(read('skills/this-noun-does-not-exist/scripts/claim.mjs'), read('public/agents/claim.mjs'));
+    const front = /^---\nname: ([a-z0-9-]+)\ndescription: (.+)\n---\n/.exec(skill);
+    assert.ok(front && front[1] === 'this-noun-does-not-exist' && front[2].length <= 1024, 'skill front matter');
+    assert.ok(skill.split('\n').length < 500);
+    assert.ok(skill.includes(Claim.CONTRACT));
+    // every selector the skill quotes is the real one, and its worked example is right
+    for (const [sig, kind] of [['claim(uint256)', 'fn'], ['AlreadyClaimed()', 'err'], ['NounExists(uint256)', 'err'], ['Underpaid(uint256)', 'err'], ['InvalidTraits()', 'err'], ['InvalidTokenId()', 'err'], ['RegistryBehind()', 'err']]) {
+      assert.ok(skill.includes(keccakId(sig).slice(0, 10)), `${kind} ${sig} selector is in the skill`);
+    }
+    assert.ok(skill.includes('0x379607f5' + (1013142171019n).toString(16).padStart(64, '0')), 'calldata example');
+    assert.strictEqual(Claim.tokenIdOf([1, 13, 142, 171, 19]), 1013142171019n);
+    // the traits used in the skill's example are that token
+    assert.deepStrictEqual(['warm', 'grayscale-9', 'gnars', 'rangefinder', 'square-yellow-orange-multi'], [1, 13, 142, 171, 19].map((v, i) => names.traits[Lookup.CATEGORIES[i]][v]));
+
+    // every same-site file the skill and llms.txt point to exists
+    const routes = f => f === '/' || f.startsWith('/face/') || f.startsWith('/api/face') || fs.existsSync(path.join(__dirname, '../public', f.replace(/\/$/, '/index.html')));
+    for (const doc of [skill, read('public/llms.txt')]) {
+      for (const m of doc.matchAll(/https:\/\/thisnoundoesnotexist\.com(\/[^\s)`"']*)?/g)) assert.ok(routes((m[1] || '/').split('?')[0].replace(/[.,]$/, '')), 'missing file for ' + m[0]);
+    }
+
+    // ABI file parses and holds what an agent needs
+    const abi = JSON.parse(read('public/agents/abi.json'));
+    for (const fn of ['claim', 'isClaimable', 'priceOf', 'ownerOf', 'tokenURI', 'sync', 'synced']) assert.ok(abi.some(x => x.type === 'function' && x.name === fn), fn);
+
+    // face endpoint: SVG is the site renderer's, PNG decodes to the same pixels, bad IDs are refused
+    const face = require('../api/face.js');
+    const call = url => { const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(body) { this.body = body; } }; face({ url }, res); return res; };
+    const seed = [1, 13, 142, 171, 19];
+    let r = call('/api/face?id=1013142171019');
+    assert.strictEqual(r.statusCode, 200); assert.strictEqual(r.headers['Content-Type'], 'image/svg+xml');
+    assert.ok(r.body.replace(' width="320" height="320"', '') === Renderer.renderNoun(traits, seed), 'SVG differs from the site renderer');
+    r = call('/api/face?id=1013142171019&format=png&size=96');
+    assert.strictEqual(r.headers['Content-Type'], 'image/png');
+    assert.strictEqual(r.body.readUInt32BE(16), 96); assert.strictEqual(r.body.readUInt32BE(20), 96);
+    const idat = r.body.subarray(41, 41 + r.body.readUInt32BE(33));
+    const raw = zlib.inflateSync(idat), px = Renderer.nounPixels(traits, seed);
+    for (const [x, y] of [[0, 0], [16, 12], [15, 25], [31, 31], [10, 13]]) {
+      const o = (y * 3 + 1) * (1 + 96 * 3) + 1 + (x * 3 + 1) * 3;
+      assert.strictEqual(raw.subarray(o, o + 3).toString('hex'), String(px[y * 32 + x]).replace('#', '').toLowerCase(), `pixel ${x},${y}`);
+    }
+    assert.strictEqual(call('/api/face?id=1013142171019&format=png').body.readUInt32BE(16), 512);
+    assert.strictEqual(call('/api/face?id=1013142171019&format=png&size=99999').body.readUInt32BE(16), 2048);
+    for (const bad of ['', 'abc', '-5', '2000000000000', '1031000000000', '1013142258019', '9999999999999999']) assert.strictEqual(call('/api/face?id=' + bad).statusCode, 400, bad);
+  });
+
   await test('falls over to the next RPC when one is down', async () => {
     const fresh = createMockChain({ nounCount: 50 });
     const seen = installFetch(fresh, { deadUrls: [Chain.RPC_URLS[0], Chain.RPC_URLS[1]] });

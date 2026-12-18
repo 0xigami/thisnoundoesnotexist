@@ -317,6 +317,87 @@
     if (e.key === 'Escape' && !modal.hidden) closeClaim();
   });
 
+  // For AI agents popup: a prompt the visitor copies and gives to their agent, which then claims with its own wallet
+  const agentsModal = document.getElementById('agents-modal');
+  const agentsBtn = document.getElementById('agents-btn');
+  const agentsPreview = document.getElementById('agents-preview');
+  const agentPrompt = document.getElementById('agent-prompt');
+  const copyPrompt = document.getElementById('copy-prompt');
+  const promptTabs = [...agentsModal.querySelectorAll('.prompt-tabs button')];
+  const SKILL_URL = 'https://thisnoundoesnotexist.com/skill.md';
+  let promptMode = 'this';
+
+  function promptText(mode) {
+    const seed = getSeed();
+    const start = `Claim a Noun that does not exist as your face.\n\nRead ${SKILL_URL} and follow it.\n`;
+    if (mode === 'pick') {
+      return start +
+        'Pick the traits that suit you, then claim from your own wallet on Ethereum mainnet.\n' +
+        'The first claim per wallet is free. You only pay gas.\n' +
+        'Tell me which Noun you chose and why.';
+    }
+    const names = CATEGORIES.map((cat, i) => traitsData.labels[cat][seed[i]]).join(', ');
+    return start +
+      `Claim token ID ${NounClaim.tokenIdOf(seed)} (${names}) from your own wallet on Ethereum mainnet.\n` +
+      'The first claim per wallet is free. You only pay gas.\n' +
+      'If it is no longer claimable, tell me before picking another.';
+  }
+
+  function setPromptMode(mode) {
+    promptMode = mode;
+    for (const btn of promptTabs) btn.classList.toggle('is-on', btn.dataset.mode === mode);
+    agentPrompt.textContent = promptText(mode);
+    copyPrompt.textContent = 'Copy prompt';
+  }
+
+  function openAgents() {
+    const seed = getSeed();
+    agentsPreview.innerHTML = NounRenderer.renderNoun(traitsData, seed);
+    agentsPreview.style.background = '#' + traitsData.backgrounds[seed[0]];
+    // A Noun that exists, or one already claimed here, cannot be handed to an agent to claim
+    const taken = NounLookup.checkExists(seed) !== null || claimedHere.has(NounClaim.tokenIdOf(seed).toString());
+    promptTabs[0].disabled = taken;
+    setPromptMode(taken ? 'pick' : 'this');
+    agentsModal.hidden = false;
+    agentsModal.querySelector('.modal-close').focus();
+  }
+
+  function closeAgents() {
+    agentsModal.hidden = true;
+    agentsBtn.focus();
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      // Older and in-app browsers: copy through a selected text box
+      const box = document.createElement('textarea');
+      box.value = text;
+      box.setAttribute('readonly', '');
+      box.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(box);
+      box.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { /* no clipboard at all */ }
+      box.remove();
+      return ok;
+    }
+  }
+
+  agentsBtn.addEventListener('click', openAgents);
+  for (const el of agentsModal.querySelectorAll('[data-close]')) el.addEventListener('click', closeAgents);
+  for (const btn of promptTabs) btn.addEventListener('click', () => setPromptMode(btn.dataset.mode));
+  copyPrompt.addEventListener('click', async () => {
+    const ok = await copyText(agentPrompt.textContent);
+    copyPrompt.textContent = ok ? 'Copied' : 'Select the text and copy';
+    if (ok) setTimeout(() => { copyPrompt.textContent = 'Copy prompt'; }, 1600);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !agentsModal.hidden) closeAgents();
+  });
+
   // Download Noun as PNG
   dlBtn.addEventListener('click', () => {
     const size = 3200;

@@ -424,7 +424,8 @@ input.tip::placeholder { color: var(--dim); }
 
 .modal-total { font-size: min(16px, 6cqw); font-weight: 700; margin-top: 4px; white-space: nowrap; }
 
-#claim-confirm {
+#claim-confirm,
+.modal-main {
   font-family: inherit;
   font-size: 16px;
   font-weight: 700;
@@ -455,10 +456,36 @@ input.tip::placeholder { color: var(--dim); }
 .tip:disabled { cursor: not-allowed; opacity: 0.5; }
 
 .tip:focus-visible,
+.modal-main:focus-visible,
 #claim-confirm:focus-visible {
   outline: var(--px) solid var(--red);
   outline-offset: 0;
   clip-path: none;
+}
+
+/* For AI agents popup: choose which prompt, read it, copy it */
+.prompt-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.prompt-tabs .tip { font-size: min(12px, 3.9cqw); font-weight: 700; }
+
+/* The prompt is the one place in a popup where text wraps: it is meant to be read before it is copied */
+.agent-prompt {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: var(--px) solid var(--ink);
+  padding: 8px;
+  max-height: 216px;
+  overflow-y: auto;
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 /* Hidden canvas for PNG export */
@@ -506,7 +533,7 @@ input.tip::placeholder { color: var(--dim); }
   /* The two square buttons take the empty sixth cell of the trait grid */
   .navbar-actions { gap: 6px; }
   .navbar-btn { flex: 1; width: auto; }
-  .navbar-btn svg { width: 28px; height: 28px; }
+  .navbar-btn svg { width: 24px; height: 24px; max-width: 100%; }
 
   #claim-btn {
     position: fixed;

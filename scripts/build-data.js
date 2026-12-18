@@ -1,6 +1,7 @@
 // Builds the static data the site ships with, from the Nouns contracts:
 //   public/data/traits.json  palette, backgrounds, part art, trait names
 //   public/data/nouns.json   seed of every Noun ever minted, burned ones flagged
+//   public/data/names.json   trait names by number, a small file for AI agents choosing a Noun
 //
 //   node scripts/build-data.js            (RPC_URL=... to use your own node)
 //
@@ -99,6 +100,7 @@ async function build(outDir) {
   const changed = [
     writeIfChanged(path.join(outDir, 'traits.json'), JSON.stringify(traits) + '\n'),
     writeIfChanged(path.join(outDir, 'nouns.json'), nounsText),
+    writeIfChanged(path.join(outDir, 'names.json'), namesText(traits)),
   ].some(Boolean);
 
   const ids = snapshot.nouns.map(n => n.id);
@@ -110,6 +112,19 @@ async function build(outDir) {
   );
   report.push(changed ? 'data changed' : 'no change since the last snapshot, files left as they were');
   return { traits, nouns, report, changed };
+}
+
+// Trait names by number, without the art: what an agent needs to choose a Noun and work out its token ID.
+// A trait's number is its position in its list, starting at 0.
+function namesText(traits) {
+  const names = {
+    contract: '0x092DcB79a47fB5d9C9f082daE58a6cBfCfC68b50',
+    chainId: 1,
+    tokenId: 'background * 10^12 + body * 10^9 + accessory * 10^6 + head * 10^3 + glasses',
+    counts: Object.fromEntries(CATEGORIES.map((cat, i) => [cat, traits.counts[i]])),
+    traits: Object.fromEntries(CATEGORIES.map(cat => [cat, traits.slugs[cat]])),
+  };
+  return JSON.stringify(names, null, 1) + '\n';
 }
 
 // Every pull reads a newer block. If that is the only difference, keep the
@@ -133,7 +148,7 @@ function writeIfChanged(file, text) {
   return true;
 }
 
-module.exports = { build, buildTraits, CATEGORIES };
+module.exports = { build, buildTraits, namesText, CATEGORIES };
 
 if (require.main === module) {
   build(path.join(__dirname, '../public/data'))

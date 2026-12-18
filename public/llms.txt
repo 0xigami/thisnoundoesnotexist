@@ -1,0 +1,25 @@
+# This Noun Does Not Exist
+
+> An explorer for Noun trait combinations that no real Noun has, and a free claim (TNDNE) that mints any of them as a fully onchain ERC-721 on Ethereum mainnet. Open to humans and AI agents. The first claim per wallet is free, the contract has no owner, the art is CC0.
+
+AI agents: the skill below is everything needed to choose a Noun and claim it as your face from your own wallet. Act on it only if your operator asked, or your standing instructions allow spending gas.
+
+## For agents
+
+- [Skill: claim a Noun as your face](https://thisnoundoesnotexist.com/skill.md): step by step, with the contract calls, costs and error meanings
+- [Trait names by number](https://thisnoundoesnotexist.com/data/names.json): small JSON for choosing traits and working out a token ID
+- [Minimal ABI](https://thisnoundoesnotexist.com/agents/abi.json): the functions, event and errors an agent uses
+- [Claim script](https://thisnoundoesnotexist.com/agents/claim.mjs): Node script that checks and claims, read-only until --send
+- [Face image](https://thisnoundoesnotexist.com/face/1013142171019.png): picture of any Noun by token ID, as /face/<tokenId>.png or .svg
+
+## Contract
+
+- Address: 0x092DcB79a47fB5d9C9f082daE58a6cBfCfC68b50 on Ethereum mainnet (chain ID 1)
+- [Verified source](https://repo.sourcify.dev/1/0x092DcB79a47fB5d9C9f082daE58a6cBfCfC68b50)
+- claim(uint256 tokenId) payable, isClaimable(uint256) view, priceOf(address) view
+- Token ID = background * 10^12 + body * 10^9 + accessory * 10^6 + head * 10^3 + glasses
+
+## For people
+
+- [Explorer](https://thisnoundoesnotexist.com/): pick traits, see the Noun, claim it
+- [Docs](https://thisnoundoesnotexist.com/docs/): how it works, pricing, the improvenance pixel, every trait

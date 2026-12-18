@@ -1,0 +1,20 @@
+[
+  { "type": "function", "name": "claim", "stateMutability": "payable", "inputs": [{ "name": "tokenId", "type": "uint256" }], "outputs": [] },
+  { "type": "function", "name": "isClaimable", "stateMutability": "view", "inputs": [{ "name": "tokenId", "type": "uint256" }], "outputs": [{ "name": "", "type": "bool" }] },
+  { "type": "function", "name": "priceOf", "stateMutability": "view", "inputs": [{ "name": "wallet", "type": "address" }], "outputs": [{ "name": "", "type": "uint256" }] },
+  { "type": "function", "name": "tokenIdOf", "stateMutability": "pure", "inputs": [{ "name": "background", "type": "uint256" }, { "name": "body", "type": "uint256" }, { "name": "accessory", "type": "uint256" }, { "name": "head", "type": "uint256" }, { "name": "glasses", "type": "uint256" }], "outputs": [{ "name": "", "type": "uint256" }] },
+  { "type": "function", "name": "traitsOf", "stateMutability": "pure", "inputs": [{ "name": "tokenId", "type": "uint256" }], "outputs": [{ "name": "background", "type": "uint256" }, { "name": "body", "type": "uint256" }, { "name": "accessory", "type": "uint256" }, { "name": "head", "type": "uint256" }, { "name": "glasses", "type": "uint256" }] },
+  { "type": "function", "name": "nounWithTraits", "stateMutability": "view", "inputs": [{ "name": "tokenId", "type": "uint256" }], "outputs": [{ "name": "exists", "type": "bool" }, { "name": "nounId", "type": "uint256" }] },
+  { "type": "function", "name": "synced", "stateMutability": "view", "inputs": [], "outputs": [{ "name": "", "type": "bool" }] },
+  { "type": "function", "name": "sync", "stateMutability": "nonpayable", "inputs": [{ "name": "max", "type": "uint256" }], "outputs": [{ "name": "registered", "type": "uint256" }] },
+  { "type": "function", "name": "ownerOf", "stateMutability": "view", "inputs": [{ "name": "tokenId", "type": "uint256" }], "outputs": [{ "name": "", "type": "address" }] },
+  { "type": "function", "name": "tokenURI", "stateMutability": "view", "inputs": [{ "name": "tokenId", "type": "uint256" }], "outputs": [{ "name": "", "type": "string" }] },
+  { "type": "function", "name": "totalSupply", "stateMutability": "view", "inputs": [], "outputs": [{ "name": "", "type": "uint256" }] },
+  { "type": "event", "name": "Claimed", "anonymous": false, "inputs": [{ "name": "claimer", "type": "address", "indexed": true }, { "name": "tokenId", "type": "uint256", "indexed": true }, { "name": "paid", "type": "uint256", "indexed": false }] },
+  { "type": "error", "name": "AlreadyClaimed", "inputs": [] },
+  { "type": "error", "name": "NounExists", "inputs": [{ "name": "nounId", "type": "uint256" }] },
+  { "type": "error", "name": "Underpaid", "inputs": [{ "name": "price", "type": "uint256" }] },
+  { "type": "error", "name": "InvalidTraits", "inputs": [] },
+  { "type": "error", "name": "InvalidTokenId", "inputs": [] },
+  { "type": "error", "name": "RegistryBehind", "inputs": [] }
+]
