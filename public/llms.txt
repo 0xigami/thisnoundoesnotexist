@@ -7,6 +7,7 @@ AI agents: the skill below is everything needed to choose a Noun and claim it as
 ## For agents
 
 - [Skill: claim a Noun as your face](https://thisnoundoesnotexist.com/skill.md): step by step, with the contract calls, costs and error meanings
+- Install the skill: `npx skills add 0xigami/thisnoundoesnotexist`
 - [Trait names by number](https://thisnoundoesnotexist.com/data/names.json): small JSON for choosing traits and working out a token ID
 - [Minimal ABI](https://thisnoundoesnotexist.com/agents/abi.json): the functions, event and errors an agent uses
 - [Claim script](https://thisnoundoesnotexist.com/agents/claim.mjs): Node script that checks and claims, read-only until --send
